@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #070f26;
+  --color-navy-900: #0b1736;
+  --color-navy-800: #12234d;
+  --color-navy-700: #1b3166;
+  --color-gold-300: #ffe27a;
+  --color-gold-400: #ffd23f;
+  --color-gold-500: #f5b700;
+  --color-gold-600: #d99a00;
+  --color-sky-300: #8fd3ff;
+  --color-sky-500: #2fa4e7;
+  --color-sea-400: #2cc7d6;
+  --color-sea-500: #12a9bd;
+  --color-sand-100: #fff6e3;
+  --color-sand-200: #f8e6bf;
+  --color-sand-300: #f0d49a;
+  --color-opay: #1dcf9f;
+
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Kaushan Script", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-sand-100);
+  color: var(--color-navy-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Gold metallic headline text like the flyer title */
+.text-gold-metal {
+  background: linear-gradient(180deg, #fff3b0 0%, #ffd23f 35%, #f5b700 60%, #c98a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(7, 15, 38, 0.35));
+}
+
+/* Brush-stroke banner behind taglines */
+.brush {
+  background: var(--color-navy-900);
+  clip-path: polygon(2% 12%, 98% 0%, 100% 70%, 96% 100%, 3% 92%, 0% 40%);
+}
+
+.sky-bg {
+  background:
+    radial-gradient(circle at 80% 12%, rgba(255, 245, 200, 0.9) 0, rgba(255, 245, 200, 0) 28%),
+    linear-gradient(180deg, #4fb6f0 0%, #8fd3ff 48%, #c9ecff 70%, #fff6e3 100%);
+}
+
+@layer components {
+.field {
+  @apply w-full rounded-xl border-2 border-navy-900/15 bg-white px-4 py-3 text-base text-navy-900 placeholder:text-navy-900/40 outline-none transition focus:border-sea-500 focus:ring-4 focus:ring-sea-400/25;
+}
+
+.label {
+  @apply mb-1.5 block text-sm font-bold text-navy-900;
+}
+
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-3.5 text-base font-extrabold text-navy-900 shadow-[0_4px_0_0_var(--color-gold-600)] transition hover:bg-gold-300 active:translate-y-0.5 active:shadow-[0_2px_0_0_var(--color-gold-600)] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.btn-navy {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy-900 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_4px_0_0_var(--color-navy-950)] transition hover:bg-navy-800 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.card {
+  @apply rounded-3xl bg-white p-6 shadow-[0_10px_30px_-12px_rgba(11,23,54,0.25)] ring-1 ring-navy-900/5;
+}
+}
