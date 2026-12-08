@@ -176,8 +176,8 @@ create table payment_submissions (
   id                     uuid primary key default gen_random_uuid(),
   registration_id        uuid not null references registrations (id) on delete cascade,
   method                 payment_method not null default 'bank_transfer',
-  transaction_reference  text not null check (char_length(btrim(transaction_reference)) between 3 and 100),
-  sender_name            text not null check (char_length(btrim(sender_name)) between 2 and 120),
+  transaction_reference  text check (char_length(btrim(transaction_reference)) between 3 and 100), -- optional
+  sender_name            text check (char_length(btrim(sender_name)) between 2 and 120),          -- optional
   amount_claimed_kobo    integer check (amount_claimed_kobo > 0),
   receipt_path           text,                               -- object path in the private 'receipts' bucket
   status                 submission_status not null default 'submitted',
@@ -384,7 +384,7 @@ begin
   end if;
 
   insert into payment_submissions (registration_id, transaction_reference, sender_name, amount_claimed_kobo, receipt_path)
-  values (r.id, btrim(p_reference), btrim(p_sender_name), p_amount_claimed_kobo, p_receipt_path)
+  values (r.id, nullif(btrim(p_reference), ''), nullif(btrim(p_sender_name), ''), p_amount_claimed_kobo, p_receipt_path)
   returning id into v_id;
 
   update registrations set status = 'pending_verification', status_note = null where id = r.id;
@@ -541,6 +541,15 @@ begin
   values (t.id, left(v_lookup, 120), 'valid', p_admin_id);
   return query select 'valid'::checkin_result, t.id, t.checked_in_at;
 end $$;
+
+-- The server role needs explicit table access on newer Supabase projects.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;
 
 -- Only the server (service role) may call these functions.
 revoke all on function create_registration(jsonb) from public;

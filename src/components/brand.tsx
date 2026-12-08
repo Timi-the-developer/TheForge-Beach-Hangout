@@ -1,11 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="group inline-flex items-center gap-2" aria-label="The Forge Beach Hangout home">
-      <span className="grid h-9 w-9 place-items-center rounded-full bg-gold-400 text-navy-900 shadow-[0_3px_0_0_var(--color-gold-600)]">
-        <CrownIcon className="h-5 w-5" />
-      </span>
+      <Image
+        src={light ? "/images/logo-mark-white.png" : "/images/logo-mark-navy.png"}
+        alt="The Forge logo"
+        width={44}
+        height={36}
+        className="h-9 w-auto"
+      />
       <span className={`leading-none ${light ? "text-white" : "text-navy-900"}`}>
         <span className="block text-[11px] font-extrabold tracking-[0.18em]">THE FORGE</span>
         <span className="block font-script text-lg -mt-0.5 text-gold-500">Beach Hangout</span>

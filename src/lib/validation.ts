@@ -74,13 +74,6 @@ export type RegistrationInput = z.input<typeof registrationSchema>;
 
 export const proofSchema = z.object({
   token: z.string().min(20).max(64),
-  reference: z
-    .string()
-    .trim()
-    .min(3, "Please enter the transaction reference from your receipt")
-    .max(100),
-  senderName: z.string().trim().min(2, "Please enter the name on the account you paid from").max(120),
-  amountPaid: z.coerce.number().int().positive("Please enter the amount you transferred").max(10_000_000),
   receiptPath: z.string().min(10).max(300),
 });
 export type ProofInput = z.input<typeof proofSchema>;

@@ -89,7 +89,7 @@ export async function getReceiptUploadUrl(
   size: number,
 ): Promise<ActionResult<{ path: string; uploadToken: string }>> {
   if (!(RECEIPT_TYPES as readonly string[]).includes(contentType)) {
-    return { ok: false, message: "Please upload a photo or screenshot (JPG, PNG) or a PDF." };
+    return { ok: false, message: "Please upload a screenshot or photo (JPG or PNG) or a PDF." };
   }
   if (!Number.isFinite(size) || size <= 0 || size > RECEIPT_MAX_BYTES) {
     return { ok: false, message: "The receipt file must be smaller than 5 MB." };
@@ -132,9 +132,9 @@ export async function submitPaymentProof(input: ProofInput): Promise<ActionResul
 
   const { error } = await supabaseAdmin().rpc("submit_payment_proof", {
     p_status_token: v.token,
-    p_reference: v.reference,
-    p_sender_name: v.senderName,
-    p_amount_claimed_kobo: v.amountPaid * 100,
+    p_reference: null,
+    p_sender_name: null,
+    p_amount_claimed_kobo: null,
     p_receipt_path: v.receiptPath,
   });
   if (error) {

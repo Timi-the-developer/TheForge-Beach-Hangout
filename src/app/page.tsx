@@ -1,293 +1,428 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SiteHeader, SiteFooter, Palm, Wave, CrownIcon } from "@/components/brand";
+import { CrownIcon } from "@/components/brand";
+import { HomeNav } from "@/components/home-nav";
 import { ResumeBanner } from "@/components/resume-banner";
 import { EVENT, PRICES, GROUPS, naira } from "@/lib/event";
 
 const FAQS = [
   {
     q: "How do I pay?",
-    a: "After you register, you'll see our OPay account details and your exact amount. Transfer from any bank app, then upload your receipt and transaction reference on the same page.",
+    a: "After you register you'll see our OPay account and your exact amount. Transfer from any bank app, then upload a screenshot of the payment.",
   },
   {
     q: "When do I get my ticket?",
-    a: "Once an organiser has confirmed your transfer in our OPay account. We check payments several times a day. Your ticket appears on your registration page and is also sent to your email.",
-  },
-  {
-    q: "Why do I need to put my registration code in the transfer narration?",
-    a: "It lets us match your transfer to your registration quickly, so your ticket comes faster.",
+    a: "As soon as an organiser confirms the money has arrived. We check payments several times a day, and your ticket is emailed to you.",
   },
   {
     q: "Can I bring my children?",
-    a: `Yes. Each accompanying child is ${naira(PRICES.childNaira)}. Add them on the same form as you — they'll be listed on your ticket and stay with you in your group.`,
-  },
-  {
-    q: "What does potluck mean?",
-    a: "Everyone is welcome to bring a little food, drink or snacks to share. It's optional — tell us what you plan to bring on the form.",
+    a: `Yes. Each child is ${naira(PRICES.childNaira)}. Add them on your form and they stay with you in your group.`,
   },
   {
     q: "How do the six groups work?",
-    a: "When your payment is confirmed, you're placed at random in one of six groups. We keep the groups balanced, and your group never changes once assigned.",
+    a: "When your payment is confirmed you're placed at random in a group. Groups are kept balanced and never change.",
   },
   {
     q: "Can I register for a friend?",
-    a: "Each adult or youth needs their own registration with their own name, so they get their own ticket. Children are added to a parent's or guardian's registration.",
+    a: "Each adult or youth registers with their own name so they get their own ticket.",
   },
-  {
-    q: "What is the VIP Senior Men table?",
-    a: `A special invitation for senior men, at ${naira(PRICES.vipTableNaira)} per table. Use the VIP form — VIP tables have their own ticket and are not part of the six groups.`,
-  },
+];
+
+const ACTIVITIES = [
+  { title: "Beach games", compactTitle: "Beach games", text: "Volleyball, races and more", icon: <BallIcon /> },
+  { title: "Potluck", compactTitle: "Potluck", text: "Share food and drinks", icon: <PotIcon /> },
+  { title: "Fellowship", compactTitle: "Fellowship", text: "Real conversations", icon: <PeopleIcon /> },
+  { title: "Good vibes", compactTitle: "Music & vibes", text: "Music and community", icon: <MusicIcon /> },
 ];
 
 export default function Home() {
   return (
-    <>
-      <SiteHeader />
-      <main>
-        {/* HERO */}
-        <section className="sky-bg relative overflow-hidden">
-          <Palm className="pointer-events-none absolute -left-14 top-6 h-64 w-48 opacity-70 sm:h-80 sm:w-60 lg:-left-6" />
-          <Palm flip className="pointer-events-none absolute -right-16 top-24 h-56 w-44 opacity-60 sm:h-72 sm:w-56 lg:hidden" />
-          <div className="relative mx-auto grid max-w-5xl items-center gap-10 px-4 pb-20 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pl-16 lg:pt-16">
-            <div className="text-center lg:text-left">
-              <ResumeBanner />
-              <p className="font-script text-3xl text-navy-900 sm:text-4xl">Hangout</p>
-              <h1 className="mt-1 font-black uppercase leading-[0.92] tracking-tight">
-                <span className="text-gold-metal block text-5xl sm:text-7xl">The Forge</span>
-                <span className="text-gold-metal block text-5xl sm:text-7xl">Beach</span>
-                <span className="block text-5xl text-navy-900 sm:text-7xl">Hangout</span>
-              </h1>
-              <div className="brush mx-auto mt-6 inline-block px-6 py-2.5 lg:mx-0">
-                <p className="font-script text-lg text-white sm:text-xl">{EVENT.tagline}</p>
-              </div>
+    <main className="overflow-hidden">
+      {/* HERO */}
+      <section className="relative flex min-h-[680px] flex-col text-white">
+        <Image
+          src="/images/hero.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: "60% 40%" }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,23,54,0.55)_0%,rgba(11,23,54,0.35)_40%,rgba(11,23,54,0.88)_100%)]" />
 
-              <ul className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-bold lg:justify-start">
-                <li className="rounded-full bg-white/80 px-4 py-2 shadow-sm">📅 Sun 20 Dec 2026</li>
-                <li className="rounded-full bg-white/80 px-4 py-2 shadow-sm">⏰ 2:00 PM</li>
-                <li className="rounded-full bg-white/80 px-4 py-2 shadow-sm">📍 Debojo Beach, Ibeju-Lekki</li>
-              </ul>
+        <HomeNav />
 
-              <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <Link href="/register/general" className="btn-gold whitespace-nowrap text-lg">
-                  Register now — {naira(PRICES.generalNaira)}
-                </Link>
-                <Link href="/register/vip" className="btn-navy whitespace-nowrap">
-                  <CrownIcon className="h-5 w-5 text-gold-400" />
-                  VIP Senior Men table
-                </Link>
-              </div>
-            </div>
+        <div className="relative mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-end px-[clamp(18px,5vw,48px)] pb-16 pt-10 text-center">
+          <ResumeBanner />
+          <h1 className="text-[clamp(46px,9vw,104px)] font-black uppercase leading-[0.92] tracking-[-0.01em]">
+            <span className="text-gold-metal block">The Forge Beach</span>
+            <span className="block text-white">Hangout</span>
+          </h1>
+          <p className="mt-[18px] font-script text-[clamp(19px,2.4vw,24px)] text-gold-400">{EVENT.tagline}</p>
 
-            <div className="relative mx-auto hidden w-full max-w-sm lg:block">
-              <div className="rotate-2 overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
-                <Image
-                  src="/flyers/general.webp"
-                  alt="The Forge Beach Hangout flyer"
-                  width={1000}
-                  height={1092}
-                  priority
-                />
-              </div>
-            </div>
+          {/* Phone: one compact chip */}
+          <div className="mt-[22px] flex justify-center text-sm font-bold sm:hidden">
+            <span className="rounded-full border border-white/30 bg-white/15 px-4 py-[9px]">
+              Sun 20 Dec · 2:00 PM · Debojo Beach
+            </span>
           </div>
-          <Wave className="absolute bottom-0 left-0 h-10 w-full sm:h-14" />
-        </section>
-
-        {/* DETAILS STRIP */}
-        <section className="bg-navy-900 text-white">
-          <div className="mx-auto grid max-w-5xl gap-6 px-4 pb-12 pt-6 sm:grid-cols-3">
-            <Detail label="Date" value="Sunday 20th" sub="December 2026" />
-            <Detail label="Time" value="2:00 PM" sub="West Africa Time" />
-            <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-gold-400">Venue</p>
-              <p className="mt-1 text-xl font-extrabold">{EVENT.venue}</p>
-              <p className="text-sm text-white/70">{EVENT.address}</p>
-              <a
-                href={EVENT.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-gold-400 underline underline-offset-4"
-              >
-                Get directions on Google Maps →
-              </a>
-            </div>
+          {/* Desktop: three chips */}
+          <div className="mt-[22px] hidden flex-wrap justify-center gap-2 text-sm font-bold sm:flex">
+            <span className="rounded-full border border-white/30 bg-white/15 px-4 py-[9px]">Sun 20 Dec 2026</span>
+            <span className="rounded-full border border-white/30 bg-white/15 px-4 py-[9px]">2:00 PM</span>
+            <span className="rounded-full border border-white/30 bg-white/15 px-4 py-[9px]">Debojo Beach, Ibeju-Lekki</span>
           </div>
-        </section>
 
-        {/* ABOUT */}
-        <section className="mx-auto max-w-5xl px-4 py-16">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/register/general"
+              className="max-w-[300px] flex-[1_1_220px] rounded-full bg-gold-400 px-6 py-[17px] text-[17px] font-extrabold text-navy-900 shadow-[0_4px_0_#d99a00] hover:bg-gold-300"
+            >
+              Register now — {naira(PRICES.generalNaira)}
+            </Link>
+            <Link
+              href="/register/vip"
+              className="max-w-[300px] flex-[1_1_220px] rounded-full border-2 border-gold-400 bg-navy-900/85 px-6 py-[15px] text-base font-extrabold text-white hover:bg-navy-900"
+            >
+              VIP Senior Men table
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* DETAILS — phone: slim bar */}
+      <section className="bg-navy-900 px-[18px] py-3.5 text-white sm:hidden">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-3">
+            <IconTile>
+              <CalendarIcon />
+            </IconTile>
             <div>
-              <p className="font-script text-2xl text-sea-500">Sun, sand &amp; fellowship</p>
-              <h2 className="mt-1 text-3xl font-black uppercase sm:text-4xl">A potluck beach hangout</h2>
-              <p className="mt-4 text-lg leading-relaxed text-navy-900/80">{EVENT.description}</p>
-              <p className="mt-3 text-navy-900/80">
-                Bring your energy, your friends, and — if you can — a little something to share for the potluck.
-              </p>
+              <p className="text-base font-extrabold">Sunday 20 December 2026</p>
+              <p className="text-[13px] text-white/70">2:00 PM (West Africa Time)</p>
             </div>
-            <ul className="grid grid-cols-2 gap-3">
-              {[
-                ["🏐", "Beach games", "Volleyball, races & more"],
-                ["🍲", "Potluck", "Share food & drinks"],
-                ["🙌", "Fellowship", "Real conversations"],
-                ["🎶", "Good vibes", "Music & community"],
-              ].map(([icon, title, text]) => (
-                <li key={title} className="card p-5">
-                  <span className="text-3xl" aria-hidden="true">
-                    {icon}
-                  </span>
-                  <p className="mt-2 font-extrabold">{title}</p>
-                  <p className="text-sm text-navy-900/70">{text}</p>
-                </li>
-              ))}
-            </ul>
           </div>
-        </section>
+          <div className="flex items-center gap-3">
+            <IconTile>
+              <PinIcon />
+            </IconTile>
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-extrabold">{EVENT.venue}</p>
+              <p className="text-[13px] text-white/70">Ibeju-Lekki, Lagos</p>
+            </div>
+            <a
+              href={EVENT.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-full bg-gold-400 px-3.5 py-[9px] text-[13px] font-extrabold text-navy-900"
+            >
+              Directions
+            </a>
+          </div>
+        </div>
+      </section>
 
-        {/* PRICING */}
-        <section id="pricing" className="bg-sand-200/60 py-16">
-          <div className="mx-auto max-w-5xl px-4">
-            <h2 className="text-center text-3xl font-black uppercase sm:text-4xl">Registration</h2>
-            <p className="mt-2 text-center text-navy-900/70">Choose the registration that&apos;s right for you.</p>
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              <div className="card flex flex-col border-t-8 border-gold-400">
-                <p className="text-sm font-extrabold uppercase tracking-widest text-sea-500">General</p>
-                <h3 className="mt-1 text-2xl font-black">Adult &amp; Youth</h3>
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-sand-100 p-4 text-center">
-                    <p className="text-xs font-bold uppercase text-navy-900/60">Adult &amp; Youth</p>
-                    <p className="text-3xl font-black">{naira(PRICES.generalNaira)}</p>
-                  </div>
-                  <div className="rounded-2xl bg-sand-100 p-4 text-center">
-                    <p className="text-xs font-bold uppercase text-navy-900/60">Each child</p>
-                    <p className="text-3xl font-black">{naira(PRICES.childNaira)}</p>
-                  </div>
+      {/* DETAILS — desktop: three cards */}
+      <section className="hidden bg-navy-900 px-[clamp(18px,5vw,48px)] pb-12 pt-2 text-white sm:block">
+        <div className="mx-auto flex max-w-[1120px] flex-wrap gap-4">
+          <div className="flex-[1_1_220px] rounded-[20px] bg-white/[0.06] p-[22px]">
+            <p className="text-xs font-extrabold tracking-[0.16em] text-gold-400">DATE</p>
+            <p className="mt-1.5 text-2xl font-black">Sunday 20th</p>
+            <p className="mt-0.5 text-sm text-white/70">December 2026</p>
+          </div>
+          <div className="flex-[1_1_220px] rounded-[20px] bg-white/[0.06] p-[22px]">
+            <p className="text-xs font-extrabold tracking-[0.16em] text-gold-400">TIME</p>
+            <p className="mt-1.5 text-2xl font-black">2:00 PM</p>
+            <p className="mt-0.5 text-sm text-white/70">West Africa Time</p>
+          </div>
+          <div className="flex-[1_1_280px] rounded-[20px] bg-white/[0.06] p-[22px]">
+            <p className="text-xs font-extrabold tracking-[0.16em] text-gold-400">VENUE</p>
+            <p className="mt-1.5 text-xl font-black">{EVENT.venue}</p>
+            <p className="mt-0.5 text-sm text-white/70">Debojo Village, Ibeju-Lekki, Lagos</p>
+            <a
+              href={EVENT.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2.5 inline-block text-sm font-bold text-gold-400 underline underline-offset-4"
+            >
+              Get directions →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section id="about" className="px-[clamp(18px,5vw,48px)] py-[clamp(56px,8vw,96px)]">
+        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-10">
+          <div className="flex-[1_1_380px]">
+            <p className="font-script text-[26px] text-sea-500">Sun, sand &amp; fellowship</p>
+            <h2 className="mt-1 text-[clamp(30px,4vw,42px)] font-black uppercase leading-[1.05]">
+              A potluck beach hangout
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-navy-900/80">
+              An afternoon on the beach bringing our community together through games, music, meaningful
+              conversations and fellowship. Bring your energy, your friends, and a little something to share.
+            </p>
+          </div>
+
+          {/* Phone: compact chips */}
+          <div className="flex flex-[1_1_380px] flex-wrap gap-2.5 sm:hidden">
+            {ACTIVITIES.map((a) => (
+              <div
+                key={a.title}
+                className="flex flex-[1_1_150px] items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 shadow-[0_8px_22px_-14px_rgba(11,23,54,0.35)]"
+              >
+                <span className="h-[22px] w-[22px] shrink-0 text-sea-500">{a.icon}</span>
+                <p className="text-[15px] font-extrabold">{a.compactTitle}</p>
+              </div>
+            ))}
+          </div>
+          {/* Desktop: full cards */}
+          <div className="hidden flex-[1_1_380px] flex-wrap gap-3 sm:flex">
+            {ACTIVITIES.map((a) => (
+              <div
+                key={a.title}
+                className="flex-[1_1_160px] rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-14px_rgba(11,23,54,0.3)]"
+              >
+                <span className="block h-[30px] w-[30px] text-sea-500">{a.icon}</span>
+                <p className="mt-2.5 font-extrabold">{a.title}</p>
+                <p className="mt-0.5 text-sm text-navy-900/65">{a.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING */}
+      <section id="pricing" className="bg-sand-200 px-[clamp(18px,5vw,48px)] py-[clamp(56px,8vw,96px)]">
+        <div className="mx-auto max-w-[1000px]">
+          <h2 className="text-center text-[clamp(30px,4vw,42px)] font-black uppercase">Registration</h2>
+          <div className="mt-9 flex flex-wrap gap-5">
+            <div className="flex flex-[1_1_300px] flex-col rounded-[28px] border-t-8 border-gold-400 bg-white p-7">
+              <p className="text-[13px] font-extrabold tracking-[0.16em] text-[#0e8fa1]">GENERAL</p>
+              <h3 className="mt-1 text-[26px] font-black">Adult &amp; Youth</h3>
+              <div className="mt-5 flex gap-3">
+                <div className="flex-1 rounded-[18px] bg-sand-100 p-4 text-center">
+                  <p className="text-[11px] font-extrabold text-navy-900/60">PER PERSON</p>
+                  <p className="mt-0.5 text-[30px] font-black">{naira(PRICES.generalNaira)}</p>
                 </div>
-                <ul className="mt-5 space-y-2 text-sm text-navy-900/80">
-                  <li>✓ Your own ticket with QR code</li>
-                  <li>✓ Placed in one of six Jehovah groups</li>
-                  <li>✓ Add up to {PRICES.maxChildren} accompanying children</li>
-                </ul>
-                <Link href="/register/general" className="btn-gold mt-6">
+                <div className="flex-1 rounded-[18px] bg-sand-100 p-4 text-center">
+                  <p className="text-[11px] font-extrabold text-navy-900/60">EACH CHILD</p>
+                  <p className="mt-0.5 text-[30px] font-black">{naira(PRICES.childNaira)}</p>
+                </div>
+              </div>
+              <ul className="mt-[18px] text-[15px] leading-[1.7] text-navy-900/80">
+                <li>Your own ticket with QR code</li>
+                <li>Placed in one of six Jehovah groups</li>
+                <li>Bring up to {PRICES.maxChildren} children</li>
+              </ul>
+              <Link
+                href="/register/general"
+                className="mt-auto block pt-[22px] text-center"
+              >
+                <span className="block rounded-full bg-gold-400 p-[15px] font-extrabold text-navy-900 shadow-[0_4px_0_#d99a00]">
                   Register
-                </Link>
+                </span>
+              </Link>
+            </div>
+            <div className="flex flex-[1_1_300px] flex-col rounded-[28px] border-2 border-gold-400/50 bg-navy-900 p-7 text-white">
+              <p className="flex items-center gap-2 text-[13px] font-extrabold tracking-[0.16em] text-gold-400">
+                <CrownIcon className="h-4 w-4" /> VIP INVITATION
+              </p>
+              <h3 className="mt-1 text-[26px] font-black">Senior Men</h3>
+              <div className="mt-5 rounded-[18px] bg-white/[0.06] p-4 text-center">
+                <p className="text-gold-metal text-[44px] font-black">{naira(PRICES.vipTableNaira)}</p>
+                <p className="text-[13px] font-extrabold tracking-[0.3em]">PER TABLE</p>
               </div>
-
-              <div className="card flex flex-col bg-navy-900 text-white ring-2 ring-gold-400/50">
-                <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-gold-400">
-                  <CrownIcon className="h-4 w-4" /> VIP Invitation
-                </p>
-                <h3 className="mt-1 text-2xl font-black">Senior Men</h3>
-                <div className="mt-5 rounded-2xl bg-white/5 p-4 text-center ring-1 ring-gold-400/30">
-                  <p className="text-gold-metal text-5xl font-black">{naira(PRICES.vipTableNaira)}</p>
-                  <p className="mt-1 text-sm font-extrabold uppercase tracking-[0.3em] text-white">per table</p>
-                </div>
-                <ul className="mt-5 space-y-2 text-sm text-white/80">
-                  <li>✓ Reserved VIP table</li>
-                  <li>✓ Dedicated VIP ticket with QR code</li>
-                  <li>✓ Book up to {PRICES.maxVipTables} tables at once</li>
-                </ul>
-                <Link href="/register/vip" className="btn-gold mt-6">
+              <ul className="mt-[18px] text-[15px] leading-[1.7] text-white/80">
+                <li>Reserved VIP table</li>
+                <li>Dedicated VIP ticket with QR code</li>
+                <li>Book up to {PRICES.maxVipTables} tables</li>
+              </ul>
+              <Link href="/register/vip" className="mt-auto block pt-[22px] text-center">
+                <span className="block rounded-full bg-gold-400 p-[15px] font-extrabold text-navy-900 shadow-[0_4px_0_#d99a00]">
                   Reserve a VIP table
-                </Link>
-              </div>
+                </span>
+              </Link>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* HOW IT WORKS */}
-        <section className="mx-auto max-w-5xl px-4 py-16">
-          <h2 className="text-center text-3xl font-black uppercase sm:text-4xl">How it works</h2>
-          <ol className="mt-12 grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      {/* HOW IT WORKS */}
+      <section id="how" className="px-[clamp(18px,5vw,48px)] py-[clamp(56px,8vw,96px)]">
+        <div className="mx-auto max-w-[1000px]">
+          <h2 className="text-center text-[clamp(30px,4vw,42px)] font-black uppercase">How it works</h2>
+          <ol className="mt-12 flex flex-wrap gap-x-4 gap-y-8">
             {[
-              ["Register", "Fill in the short form. Your total is calculated for you."],
-              ["Transfer", "Send the exact amount to our OPay account. Add your registration code to the narration."],
-              ["Upload proof", "Enter the transaction reference and upload your receipt."],
-              ["Get your ticket", "Once we confirm the money has arrived, your ticket and group are ready."],
+              ["Register", "Your name, email and phone. That's it."],
+              ["Pay & upload", "Transfer to our OPay account and upload a screenshot."],
+              ["Get your ticket", "Once we confirm your payment, your ticket and group arrive."],
             ].map(([title, text], i) => (
-              <li key={title} className="card relative pt-10">
-                <span className="absolute -top-5 left-6 grid h-10 w-10 place-items-center rounded-full bg-gold-400 text-lg font-black shadow-[0_3px_0_0_var(--color-gold-600)]">
+              <li
+                key={title}
+                className="relative flex-[1_1_240px] rounded-3xl bg-white px-[22px] pb-[22px] pt-[34px] shadow-[0_10px_30px_-14px_rgba(11,23,54,0.3)]"
+              >
+                <span className="absolute -top-5 left-[22px] grid h-10 w-10 place-items-center rounded-full bg-gold-400 text-lg font-black shadow-[0_3px_0_#d99a00]">
                   {i + 1}
                 </span>
                 <p className="text-lg font-extrabold">{title}</p>
-                <p className="mt-1 text-sm text-navy-900/70">{text}</p>
+                <p className="mt-1 text-[15px] text-navy-900/70">{text}</p>
               </li>
             ))}
           </ol>
-        </section>
+        </div>
+      </section>
 
-        {/* GROUPS */}
-        <section className="bg-navy-900 py-16 text-white">
-          <div className="mx-auto max-w-5xl px-4">
-            <p className="text-center font-script text-2xl text-gold-400">Find your tribe</p>
-            <h2 className="text-center text-3xl font-black uppercase sm:text-4xl">The six groups</h2>
-            <p className="mx-auto mt-3 max-w-xl text-center text-white/70">
-              Every confirmed attendee is placed at random in one of six balanced groups for games and activities.
-            </p>
-            <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
-              {GROUPS.map((g) => (
-                <li key={g.name} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-                  <span
-                    className="block h-2 w-12 rounded-full"
-                    style={{ backgroundColor: g.colour === "#0F1B3D" ? "#ffd23f" : g.colour }}
-                  />
-                  <p className="mt-3 text-lg font-extrabold">{g.name}</p>
-                  <p className="text-sm text-white/60">{g.meaning}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      {/* GROUPS */}
+      <section id="groups" className="bg-navy-900 px-[clamp(18px,5vw,48px)] py-[clamp(56px,8vw,96px)] text-white">
+        <div className="mx-auto max-w-[1000px]">
+          <p className="text-center font-script text-[26px] text-gold-400">Find your tribe</p>
+          <h2 className="mt-0.5 text-center text-[clamp(30px,4vw,42px)] font-black uppercase">The six groups</h2>
+          <p className="mx-auto mt-3 max-w-[520px] text-center text-white/70">
+            Every confirmed attendee is placed at random in one of six balanced groups for games and activities.
+          </p>
+          <ul className="mt-9 flex flex-wrap gap-3">
+            {GROUPS.map((g) => (
+              <li key={g.name} className="flex-[1_1_280px] rounded-[20px] bg-white/[0.06] p-5">
+                <span
+                  className="block h-1.5 w-11 rounded-md"
+                  style={{ backgroundColor: g.colour === "#0F1B3D" ? "#ffd23f" : g.colour === "#8E44AD" ? "#a45cc8" : g.colour }}
+                />
+                <p className="mt-3 text-lg font-extrabold">{g.name}</p>
+                <p className="mt-0.5 text-sm text-white/60">{g.meaning}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        {/* FAQ */}
-        <section className="mx-auto max-w-3xl px-4 py-16">
-          <h2 className="text-center text-3xl font-black uppercase sm:text-4xl">Questions</h2>
-          <div className="mt-8 space-y-3">
+      {/* FAQ */}
+      <section id="faq" className="px-[clamp(18px,5vw,48px)] py-[clamp(56px,8vw,96px)]">
+        <div className="mx-auto max-w-[760px]">
+          <h2 className="text-center text-[clamp(30px,4vw,42px)] font-black uppercase">Questions</h2>
+          <div className="mt-8 flex flex-col gap-2.5">
             {FAQS.map((f) => (
-              <details key={f.q} className="card group p-0 open:ring-gold-400/60">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-extrabold">
+              <details key={f.q} className="group rounded-[18px] bg-white px-[22px] py-[18px]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-extrabold">
                   {f.q}
                   <span className="text-2xl text-sea-500 transition group-open:rotate-45" aria-hidden="true">
                     +
                   </span>
                 </summary>
-                <p className="px-6 pb-5 text-navy-900/75">{f.a}</p>
+                <p className="mt-2.5 text-navy-900/75">{f.a}</p>
               </details>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* FLYERS + CTA */}
-        <section className="sky-bg relative overflow-hidden py-16">
-          <div className="mx-auto max-w-5xl px-4 text-center">
-            <p className="font-script text-4xl text-navy-900">Don&apos;t miss it!</p>
-            <h2 className="mt-1 text-3xl font-black uppercase sm:text-4xl">Bring a friend</h2>
-            <p className="mt-2 text-navy-900/70">Share the flyers with your friends and family.</p>
-            <div className="mx-auto mt-8 grid max-w-3xl gap-6 sm:grid-cols-2">
-              <a href="/flyers/general.webp" target="_blank" className="overflow-hidden rounded-3xl border-4 border-white shadow-xl">
-                <Image src="/flyers/general.webp" alt="General registration flyer" width={1000} height={1092} />
-              </a>
-              <a href="/flyers/vip.webp" target="_blank" className="overflow-hidden rounded-3xl border-4 border-white shadow-xl">
-                <Image src="/flyers/vip.webp" alt="VIP Senior Men invitation flyer" width={1000} height={1094} />
-              </a>
-            </div>
-            <Link href="/register/general" className="btn-gold mt-10 text-lg">
+      {/* BOTTOM CTA */}
+      <section className="relative px-[clamp(18px,5vw,48px)] py-[clamp(80px,12vw,140px)] text-center text-white">
+        <Image src="/images/sunset.webp" alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: "center 60%" }} />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,23,54,0.55),rgba(11,23,54,0.8))]" />
+        <div className="relative mx-auto max-w-[640px]">
+          <p className="font-script text-[clamp(40px,6vw,60px)] text-gold-400">Don&apos;t miss it!</p>
+          <h2 className="mt-1.5 text-[clamp(26px,4vw,38px)] font-black uppercase">See you on the beach</h2>
+          <p className="mt-3 text-[17px] text-white/85">Sunday 20 December · 2:00 PM · {EVENT.venue}</p>
+          <div className="mt-[30px] flex flex-wrap justify-center gap-3">
+            <Link
+              href="/register/general"
+              className="max-w-[280px] flex-[1_1_220px] rounded-full bg-gold-400 px-6 py-[17px] text-[17px] font-extrabold text-navy-900 shadow-[0_4px_0_#d99a00]"
+            >
               Register now
             </Link>
+            <Link
+              href="/register/vip"
+              className="max-w-[280px] flex-[1_1_220px] rounded-full border-2 border-white px-6 py-[15px] text-base font-extrabold text-white"
+            >
+              VIP table
+            </Link>
           </div>
-        </section>
-      </main>
-      <SiteFooter />
-    </>
+        </div>
+      </section>
+
+      <footer className="bg-navy-950 px-[18px] pb-8 pt-10 text-center text-[13px] text-white/60">
+        <Image
+          src="/images/logo-full-white.png"
+          alt="The Forge, The Ambassador Yaya, Jeremiah 51:20"
+          width={800}
+          height={633}
+          className="mx-auto h-auto w-[180px]"
+        />
+        <p className="mt-[18px]">
+          {EVENT.name} · {EVENT.tagline}
+        </p>
+      </footer>
+    </main>
   );
 }
 
-function Detail({ label, value, sub }: { label: string; value: string; sub: string }) {
+function IconTile({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-      <p className="text-xs font-extrabold uppercase tracking-widest text-gold-400">{label}</p>
-      <p className="mt-1 text-2xl font-black">{value}</p>
-      <p className="text-sm text-white/70">{sub}</p>
-    </div>
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-gold-400">
+      <span className="h-5 w-5">{children}</span>
+    </span>
+  );
+}
+
+const stroke = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round" as const,
+  className: "h-full w-full",
+  "aria-hidden": true,
+};
+
+function CalendarIcon() {
+  return (
+    <svg {...stroke}>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+function PinIcon() {
+  return (
+    <svg {...stroke}>
+      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+function BallIcon() {
+  return (
+    <svg {...stroke}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3a14 14 0 0 1 0 18M3.5 9h17M3.5 15h17" />
+    </svg>
+  );
+}
+function PotIcon() {
+  return (
+    <svg {...stroke}>
+      <path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5" />
+    </svg>
+  );
+}
+function PeopleIcon() {
+  return (
+    <svg {...stroke}>
+      <circle cx="8" cy="8" r="3" />
+      <circle cx="16" cy="8" r="3" />
+      <path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+    </svg>
+  );
+}
+function MusicIcon() {
+  return (
+    <svg {...stroke}>
+      <path d="M9 18V5l11-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="17" cy="16" r="3" />
+    </svg>
   );
 }

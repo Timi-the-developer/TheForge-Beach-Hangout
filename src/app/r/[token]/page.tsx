@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteHeader } from "@/components/brand";
+import { Logo } from "@/components/brand";
 import { CopyButton } from "@/components/copy-button";
 import { CopyCurrentUrl } from "@/components/copy-current-url";
 import { ProofForm } from "@/components/proof-form";
@@ -22,14 +23,19 @@ export default function RegistrationStatusPage({
   searchParams: Promise<{ existing?: string }>;
 }) {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8">
+    <main className="min-h-dvh bg-sand-100">
+      <div className="mx-auto max-w-[560px] px-4 pb-10 pt-5">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="text-sm font-bold">
+            ← Back
+          </Link>
+          <Logo />
+        </div>
         <Suspense fallback={<LoadingCard />}>
           <StatusContent params={params} searchParams={searchParams} />
         </Suspense>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }
 
@@ -48,81 +54,120 @@ async function StatusContent({
   const canPay = reg.status === "awaiting_payment" || reg.status === "rejected";
 
   return (
-    <div className="space-y-6">
+    <>
       <RememberRegistration token={token} code={reg.code} name={reg.fullName} category={reg.category} />
 
+      <h1 className="mt-4 text-[28px] font-black">Hi {reg.fullName.split(" ")[0]}</h1>
+      <p className="mt-1 text-[15px] text-navy-900/70">
+        Your registration code is <b className="font-mono text-navy-900">{reg.code}</b>
+      </p>
+
       {existing && (
-        <p className="rounded-2xl bg-gold-300/40 px-4 py-3 text-sm font-bold">
+        <p className="mt-4 rounded-2xl bg-gold-300/40 px-4 py-3 text-sm font-bold">
           You&apos;ve already registered with these details, so we&apos;ve brought you back to your registration.
         </p>
       )}
 
-      <header>
-        <p className="font-script text-2xl text-sea-500">
-          {reg.category === "vip" ? "VIP Senior Men" : "General registration"}
-        </p>
-        <h1 className="text-3xl font-black">Hi {reg.fullName.split(" ")[0]} 👋</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-navy-900/60">Registration code</span>
-          <span className="rounded-lg bg-navy-900 px-3 py-1 font-mono text-lg font-black tracking-wider text-gold-400">
-            {reg.code}
-          </span>
-          <CopyButton value={reg.code} label="Copy code" />
-        </div>
-      </header>
-
       <StatusBanner reg={reg} />
 
-      {canPay && <PaymentInstructions reg={reg} />}
-      {canPay && <ProofForm token={token} amountDue={reg.amountDueNaira} />}
+      {canPay && (
+        <>
+          <section className="mt-5 overflow-hidden rounded-[26px] bg-navy-900 text-white">
+            <div className="flex items-center justify-between bg-navy-950 px-5 py-3">
+              <span className="text-xs font-extrabold tracking-[0.14em] text-gold-400">TRANSFER EXACTLY</span>
+              <span className="text-[17px] font-black text-opay">OPay</span>
+            </div>
+            <div className="px-5 pb-5 pt-2">
+              <div className="flex items-center justify-between gap-2.5 border-b border-white/10 py-3.5">
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.12em] text-white/55">AMOUNT</p>
+                  <p className="mt-0.5 text-[32px] font-black text-gold-400">{naira(reg.amountDueNaira)}</p>
+                </div>
+                <CopyButton value={String(reg.amountDueNaira)} label="Copy" />
+              </div>
+              <div className="flex items-center justify-between gap-2.5 border-b border-white/10 py-3.5">
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.12em] text-white/55">ACCOUNT NUMBER</p>
+                  <p className="mt-0.5 font-mono text-[26px] font-black tracking-[0.06em]">{PAYMENT_ACCOUNT.accountNumber}</p>
+                </div>
+                <CopyButton value={PAYMENT_ACCOUNT.accountNumber} label="Copy" />
+              </div>
+              <div className="pt-3.5">
+                <p className="text-[11px] font-bold tracking-[0.12em] text-white/55">ACCOUNT NAME</p>
+                <p className="mt-0.5 text-lg font-extrabold">{PAYMENT_ACCOUNT.accountName}</p>
+              </div>
+            </div>
+          </section>
+          <div className="mt-4">
+            <ProofForm token={token} />
+          </div>
+        </>
+      )}
 
-      <Summary reg={reg} />
+      <section className="mt-4 rounded-[26px] bg-white px-[22px] py-5">
+        <h2 className="text-[17px] font-black">Registration summary</h2>
+        <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+          <dt className="font-bold text-navy-900/55">Name</dt>
+          <dd className="font-semibold">{reg.fullName}</dd>
+          <dt className="font-bold text-navy-900/55">Email</dt>
+          <dd className="font-semibold [overflow-wrap:anywhere]">{reg.email}</dd>
+          {reg.category === "general" ? (
+            <>
+              <dt className="font-bold text-navy-900/55">Children</dt>
+              <dd className="font-semibold">{reg.childCount === 0 ? "None" : reg.children.join(", ")}</dd>
+            </>
+          ) : (
+            <>
+              <dt className="font-bold text-navy-900/55">VIP tables</dt>
+              <dd className="font-semibold">{reg.tableCount}</dd>
+            </>
+          )}
+          <dt className="font-bold text-navy-900/55">Amount</dt>
+          <dd className="font-semibold">{naira(reg.amountDueNaira)}</dd>
+          <dt className="font-bold text-navy-900/55">Event</dt>
+          <dd className="font-semibold">
+            Sun 20 Dec, 2:00 PM · {EVENT.venue}{" "}
+            <a href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sea-500 underline">
+              Map
+            </a>
+          </dd>
+        </dl>
+      </section>
 
-      <div className="card bg-sand-200/60">
-        <p className="font-extrabold">📌 Save this page</p>
-        <p className="mt-1 text-sm text-navy-900/75">
-          This is your private registration page. Bookmark it or copy the link — your ticket will appear here once
-          your payment is confirmed. Don&apos;t share it with others.
+      <section className="mt-4 rounded-[26px] bg-sand-200 px-[22px] py-5">
+        <p className="text-base font-black">Save this page</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-navy-900/75">
+          This is your private registration page. Bookmark it or copy the link. Your ticket will appear here once your
+          payment is confirmed. Don&apos;t share it with others.
         </p>
         <CopyCurrentUrl />
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
 
 function StatusBanner({ reg }: { reg: PublicRegistration }) {
   switch (reg.status) {
     case "awaiting_payment":
-      return (
-        <Banner tone="gold" title="Step 2 of 3: Make your transfer">
-          Transfer <b>{naira(reg.amountDueNaira)}</b> to the OPay account below, then upload your receipt.
-        </Banner>
-      );
+      return null;
     case "pending_verification":
       return (
-        <Banner tone="sea" title="Payment received for checking ✓">
-          Thank you! We&apos;re checking your transfer
-          {reg.latestSubmission ? (
-            <>
-              {" "}
-              (reference <b className="font-mono">{reg.latestSubmission.reference}</b>)
-            </>
-          ) : null}{" "}
-          against our OPay account. We verify payments several times a day — your ticket will appear on this page
-          and be emailed to <b>{reg.email}</b>.
+        <Banner tone="green" title="Screenshot received">
+          We&apos;re checking your payment. Your ticket will be emailed to <b>{reg.email}</b> and will also appear on
+          this page once it&apos;s confirmed.
         </Banner>
       );
     case "rejected":
       return (
         <Banner tone="red" title="We couldn't confirm your payment">
           {reg.statusNote ? <>Reason: {reg.statusNote}. </> : null}
-          Please check your transfer and submit your payment details again below. If you believe this is a mistake,
-          contact the organisers.
+          Please check your transfer and upload your screenshot again below. If you think this is a mistake, contact
+          the organisers.
         </Banner>
       );
     case "confirmed":
       return (
-        <Banner tone="green" title="You're confirmed! 🎉">
+        <Banner tone="green" title="You're confirmed!">
           Your payment has been verified.
           {reg.groupName ? (
             <>
@@ -142,110 +187,26 @@ function StatusBanner({ reg }: { reg: PublicRegistration }) {
   }
 }
 
-function Banner({
-  tone,
-  title,
-  children,
-}: {
-  tone: "gold" | "sea" | "red" | "green";
-  title: string;
-  children: React.ReactNode;
-}) {
-  const tones = {
-    gold: "bg-gold-300/50 ring-gold-500",
-    sea: "bg-sky-300/30 ring-sea-500",
-    red: "bg-red-50 ring-red-400",
-    green: "bg-opay/20 ring-opay",
-  };
+function Banner({ tone, title, children }: { tone: "green" | "red"; title: string; children: React.ReactNode }) {
+  const tones = { green: "border-opay bg-white", red: "border-red-400 bg-red-50" };
   return (
-    <div className={`rounded-3xl p-5 ring-2 ${tones[tone]}`} role="status">
-      <p className="text-lg font-black">{title}</p>
-      <p className="mt-1 text-navy-900/85">{children}</p>
+    <div className={`mt-5 rounded-[26px] border-2 px-[22px] py-6 text-center ${tones[tone]}`} role="status">
+      {tone === "green" && (
+        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-opay/20">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0e9f78" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12.5 10 17 19 7" />
+          </svg>
+        </div>
+      )}
+      <p className="mt-3.5 text-[22px] font-black">{title}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-navy-900/75">{children}</p>
     </div>
-  );
-}
-
-function PaymentInstructions({ reg }: { reg: PublicRegistration }) {
-  return (
-    <section className="overflow-hidden rounded-3xl bg-navy-900 text-white shadow-xl">
-      <div className="flex items-center justify-between bg-navy-950 px-5 py-3">
-        <p className="text-sm font-extrabold uppercase tracking-widest text-gold-400">Pay by bank transfer</p>
-        <p className="text-lg font-black text-opay">● OPay</p>
-      </div>
-      <div className="space-y-4 p-5">
-        <Row label="Amount to send">
-          <span className="text-3xl font-black text-gold-400">{naira(reg.amountDueNaira)}</span>
-          <CopyButton value={String(reg.amountDueNaira)} label="Copy" />
-        </Row>
-        <Row label="Bank">
-          <span className="text-xl font-extrabold">{PAYMENT_ACCOUNT.bank}</span>
-        </Row>
-        <Row label="Account number">
-          <span className="font-mono text-2xl font-black tracking-wider">{PAYMENT_ACCOUNT.accountNumber}</span>
-          <CopyButton value={PAYMENT_ACCOUNT.accountNumber} label="Copy" />
-        </Row>
-        <Row label="Account name">
-          <span className="text-lg font-extrabold">{PAYMENT_ACCOUNT.accountName}</span>
-        </Row>
-        <Row label="Narration / description">
-          <span className="font-mono text-xl font-black text-gold-400">{reg.code}</span>
-          <CopyButton value={reg.code} label="Copy" />
-        </Row>
-        <p className="rounded-2xl bg-white/10 p-3 text-sm text-white/85">
-          Please send the <b>exact amount</b> and type your registration code <b>{reg.code}</b> in the transfer
-          narration/description. This helps us find your payment quickly.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="border-b border-white/10 pb-3 last:border-0">
-      <p className="text-xs font-bold uppercase tracking-widest text-white/50">{label}</p>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">{children}</div>
-    </div>
-  );
-}
-
-function Summary({ reg }: { reg: PublicRegistration }) {
-  return (
-    <section className="card">
-      <h2 className="text-lg font-black">Registration summary</h2>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-        <dt className="font-bold text-navy-900/60">Name</dt>
-        <dd className="font-semibold">{reg.fullName}</dd>
-        <dt className="font-bold text-navy-900/60">Email</dt>
-        <dd className="break-all font-semibold">{reg.email}</dd>
-        {reg.category === "general" ? (
-          <>
-            <dt className="font-bold text-navy-900/60">Children</dt>
-            <dd className="font-semibold">{reg.childCount === 0 ? "None" : reg.children.join(", ")}</dd>
-          </>
-        ) : (
-          <>
-            <dt className="font-bold text-navy-900/60">VIP tables</dt>
-            <dd className="font-semibold">{reg.tableCount}</dd>
-          </>
-        )}
-        <dt className="font-bold text-navy-900/60">Amount</dt>
-        <dd className="font-semibold">{naira(reg.amountDueNaira)}</dd>
-        <dt className="font-bold text-navy-900/60">Event</dt>
-        <dd className="font-semibold">
-          {EVENT.dateLabel}, 2:00 PM · {EVENT.venue}{" "}
-          <a href={EVENT.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sea-500 underline">
-            Map
-          </a>
-        </dd>
-      </dl>
-    </section>
   );
 }
 
 function LoadingCard() {
   return (
-    <div className="card animate-pulse space-y-3">
+    <div className="mt-6 animate-pulse space-y-3 rounded-3xl bg-white p-6">
       <div className="h-6 w-1/2 rounded bg-navy-900/10" />
       <div className="h-4 w-3/4 rounded bg-navy-900/10" />
       <div className="h-32 rounded bg-navy-900/10" />

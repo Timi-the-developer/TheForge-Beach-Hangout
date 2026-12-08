@@ -9,7 +9,7 @@ let client: SupabaseClient | null = null;
  */
 export function supabaseAdmin(): SupabaseClient {
   if (client) return client;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = cleanSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     throw new Error("Supabase environment variables are not set");
@@ -21,3 +21,13 @@ export function supabaseAdmin(): SupabaseClient {
 }
 
 export const RECEIPTS_BUCKET = "receipts";
+
+/** Accepts a pasted URL with extra paths or spaces and keeps only https://<project>.supabase.co */
+export function cleanSupabaseUrl(raw: string | undefined): string | undefined {
+  if (!raw) return raw;
+  try {
+    return new URL(raw.trim()).origin;
+  } catch {
+    return raw.trim();
+  }
+}
