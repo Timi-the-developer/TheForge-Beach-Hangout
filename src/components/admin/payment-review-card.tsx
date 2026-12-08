@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { confirmPayment, rejectPayment, receiptViewUrl } from "@/app/admin/actions";
 import { naira } from "@/lib/event";
+import { confirmedMessageUrl, rejectedMessageUrl } from "@/lib/whatsapp";
 
 export function PaymentReviewCard(props: {
   submissionId: string;
@@ -16,6 +17,7 @@ export function PaymentReviewCard(props: {
   amountDue: number;
   detail: string;
   previousRejections: number;
+  statusToken: string;
 }) {
   const router = useRouter();
   const [shot, setShot] = useState<string | null>(null);
@@ -25,6 +27,7 @@ export function PaymentReviewCard(props: {
   const [reason, setReason] = useState("No matching transfer found in OPay");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message?: string } | null>(null);
+  const [outcome, setOutcome] = useState<{ kind: "confirmed"; group: string | null } | { kind: "rejected" } | null>(null);
 
   const isPdf = props.receiptPath?.endsWith(".pdf");
   const isHeic = props.receiptPath?.endsWith(".heic") || props.receiptPath?.endsWith(".heif");
@@ -46,7 +49,7 @@ export function PaymentReviewCard(props: {
     const r = await confirmPayment(props.submissionId, n);
     setResult(r);
     setBusy(false);
-    if (r.ok) setTimeout(() => router.refresh(), 1200);
+    if (r.ok) setOutcome({ kind: "confirmed", group: r.groupName ?? null });
   }
 
   async function doReject() {
@@ -55,7 +58,7 @@ export function PaymentReviewCard(props: {
     const r = await rejectPayment(props.submissionId, reason);
     setResult(r);
     setBusy(false);
-    if (r.ok) setTimeout(() => router.refresh(), 1200);
+    if (r.ok) setOutcome({ kind: "rejected" });
   }
 
   const done = result?.ok;
@@ -125,6 +128,37 @@ export function PaymentReviewCard(props: {
         </p>
       )}
 
+      {outcome && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a
+            href={
+              outcome.kind === "confirmed"
+                ? confirmedMessageUrl({
+                    phone: props.phone,
+                    fullName: props.name,
+                    code: props.code,
+                    statusToken: props.statusToken,
+                    groupName: outcome.group,
+                    category: props.category,
+                  })
+                : rejectedMessageUrl({ phone: props.phone, fullName: props.name, statusToken: props.statusToken, reason })
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 font-extrabold text-navy-900"
+          >
+            <WhatsAppIcon /> {outcome.kind === "confirmed" ? "Send ticket on WhatsApp" : "Tell them on WhatsApp"}
+          </a>
+          <button
+            type="button"
+            onClick={() => router.refresh()}
+            className="rounded-full bg-navy-900/5 px-5 py-3 text-sm font-bold"
+          >
+            Done
+          </button>
+        </div>
+      )}
+
       {!done && mode === "idle" && (
         <div className="mt-4 space-y-3">
           <label className="block">
@@ -182,5 +216,13 @@ export function PaymentReviewCard(props: {
         </div>
       )}
     </article>
+  );
+}
+
+export function WhatsAppIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" />
+    </svg>
   );
 }

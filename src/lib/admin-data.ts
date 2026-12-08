@@ -20,6 +20,7 @@ export type AdminRegistration = {
   id: string;
   category: "general" | "vip";
   code: string;
+  statusToken: string;
   fullName: string;
   email: string;
   phone: string;
@@ -44,6 +45,7 @@ type Row = {
   id: string;
   category: "general" | "vip";
   code: string;
+  status_token: string;
   full_name: string;
   email: string;
   phone: string;
@@ -85,7 +87,7 @@ export async function getAllRegistrations(): Promise<AdminRegistration[]> {
   const { data, error } = await supabaseAdmin()
     .from("registrations")
     .select(
-      `id, category, code, full_name, email, phone, child_count, vip_table_count, vip_details, additional_info,
+      `id, category, code, status_token, full_name, email, phone, child_count, vip_table_count, vip_details, additional_info,
        amount_due_kobo, status, status_note, group_id, confirmed_at, confirmed_by, created_at,
        jehovah_groups ( name ),
        registration_children ( position, full_name ),
@@ -104,6 +106,7 @@ export async function getAllRegistrations(): Promise<AdminRegistration[]> {
       id: r.id,
       category: r.category,
       code: r.code,
+      statusToken: r.status_token,
       fullName: r.full_name,
       email: r.email,
       phone: r.phone,

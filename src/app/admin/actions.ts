@@ -7,7 +7,7 @@ import { z } from "zod";
 import { supabaseAdmin, cleanSupabaseUrl, RECEIPTS_BUCKET } from "@/lib/supabase-admin";
 import { SESSION_COOKIE, createSessionValue, organiserOrNull } from "@/lib/admin-session";
 
-type Result = { ok: true; message?: string } | { ok: false; message: string };
+type Result = { ok: true; message?: string; groupName?: string | null } | { ok: false; message: string };
 
 /* ----------------------------- Sign in / out ----------------------------- */
 
@@ -79,8 +79,13 @@ export async function confirmPayment(submissionId: string, amountNaira: number):
     console.error("confirm_payment failed", error);
     return { ok: false, message: friendlyPaymentError(error?.message ?? "") };
   }
-  if (data.already_confirmed) return { ok: true, message: "This was already confirmed — nothing changed." };
-  return { ok: true, message: data.group_name ? `Confirmed — placed in ${data.group_name}.` : "Confirmed." };
+  if (data.already_confirmed)
+    return { ok: true, groupName: data.group_name, message: "This was already confirmed — nothing changed." };
+  return {
+    ok: true,
+    groupName: data.group_name,
+    message: data.group_name ? `Confirmed — placed in ${data.group_name}. Ticket is ready.` : "Confirmed. Ticket is ready.",
+  };
 }
 
 export async function rejectPayment(submissionId: string, reason: string): Promise<Result> {

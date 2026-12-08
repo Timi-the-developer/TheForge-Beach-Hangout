@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: "When do I get my ticket?",
-    a: "As soon as an organiser confirms the money has arrived. We check payments several times a day, and your ticket is emailed to you.",
+    a: "As soon as an organiser confirms the money has arrived. We check payments several times a day. Your ticket appears on your registration page, and we may also send you the link on WhatsApp.",
   },
   {
     q: "Can I bring my children?",

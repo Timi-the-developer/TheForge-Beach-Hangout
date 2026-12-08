@@ -134,7 +134,7 @@ export function ProofForm({ token }: { token: string }) {
         {step === "uploading" ? "Uploading…" : step === "saving" ? "Saving…" : "Submit"}
       </button>
       <p className="mt-3.5 text-center text-[13px] leading-normal text-navy-900/65">
-        Once we confirm the money has arrived, your ticket appears on this page and is emailed to you.
+        Once we confirm the money has arrived, your ticket appears on this page.
       </p>
     </div>
   );

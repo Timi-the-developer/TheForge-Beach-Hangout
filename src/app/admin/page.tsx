@@ -81,6 +81,7 @@ async function PaymentsDashboard() {
                       : `${r.tableCount} VIP table${r.tableCount > 1 ? "s" : ""}`
                   }
                   previousRejections={r.submissions.filter((s) => s.status === "rejected").length}
+                  statusToken={r.statusToken}
                 />
               );
             })}

@@ -158,12 +158,11 @@ export function RegistrationForm({ initialCategory }: { initialCategory: Categor
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
             />
-            <p className="mt-1 text-xs text-navy-900/60">Your ticket will be sent here.</p>
             {err("email")}
           </div>
           <div>
             <label htmlFor="phone" className="mb-1.5 block text-sm font-extrabold">
-              Phone number
+              Phone number (WhatsApp)
             </label>
             <input
               id="phone"

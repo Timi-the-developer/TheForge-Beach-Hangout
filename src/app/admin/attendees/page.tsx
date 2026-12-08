@@ -6,6 +6,8 @@ import { getAllRegistrations, GROUP_NAMES, statusLabel, type Status } from "@/li
 import { applyFilters, type Filters } from "@/lib/admin-filter";
 import { naira } from "@/lib/event";
 import { formatLagos } from "@/lib/format";
+import { confirmedMessageUrl, rejectedMessageUrl } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/admin/payment-review-card";
 
 export const metadata: Metadata = { title: "Attendees — Organiser dashboard", robots: { index: false, follow: false } };
 
@@ -84,7 +86,7 @@ async function Attendees({ searchParams }: { searchParams: Promise<Filters> }) {
       </form>
 
       <div className="mt-4 overflow-x-auto rounded-2xl bg-white">
-        <table className="w-full min-w-[900px] text-left text-sm">
+        <table className="w-full min-w-[1000px] text-left text-sm">
           <thead className="bg-navy-900/5 text-xs uppercase tracking-wider text-navy-900/60">
             <tr>
               <th className="px-4 py-3">Name</th>
@@ -95,12 +97,13 @@ async function Attendees({ searchParams }: { searchParams: Promise<Filters> }) {
               <th className="px-4 py-3">Contact</th>
               <th className="px-4 py-3">Amount</th>
               <th className="px-4 py-3">Registered</th>
+              <th className="px-4 py-3">Ticket</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-navy-900/50">
+                <td colSpan={9} className="px-4 py-8 text-center text-navy-900/50">
                   No registrations match.
                 </td>
               </tr>
@@ -142,6 +145,41 @@ async function Attendees({ searchParams }: { searchParams: Promise<Filters> }) {
                 </td>
                 <td className="px-4 py-3 font-bold">{naira(r.amountDueNaira)}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-navy-900/70">{formatLagos(r.createdAt)}</td>
+                <td className="px-4 py-3">
+                  {r.status === "confirmed" ? (
+                    <div className="flex flex-col items-start gap-1.5">
+                      <a
+                        href={confirmedMessageUrl({
+                          phone: r.phone,
+                          fullName: r.fullName,
+                          code: r.code,
+                          statusToken: r.statusToken,
+                          groupName: r.groupName,
+                          category: r.category,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-extrabold text-navy-900"
+                      >
+                        <WhatsAppIcon /> Send ticket
+                      </a>
+                      <a href={`/r/${r.statusToken}`} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-sea-500 underline">
+                        View ticket
+                      </a>
+                    </div>
+                  ) : r.status === "rejected" ? (
+                    <a
+                      href={rejectedMessageUrl({ phone: r.phone, fullName: r.fullName, statusToken: r.statusToken, reason: r.statusNote })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-navy-900/5 px-3 py-1.5 text-xs font-extrabold"
+                    >
+                      <WhatsAppIcon /> Message
+                    </a>
+                  ) : (
+                    <span className="text-xs text-navy-900/40">—</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

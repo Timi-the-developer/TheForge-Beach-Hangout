@@ -22,7 +22,8 @@ export type PublicRegistration = {
   statusNote: string | null;
   groupName: string | null;
   createdAt: string;
-  latestSubmission: { reference: string; submittedAt: string } | null;
+  latestSubmission: { reference: string | null; submittedAt: string } | null;
+  ticket: { code: string; qrToken: string; issuedAt: string } | null;
 };
 
 type Row = {
@@ -39,7 +40,11 @@ type Row = {
   created_at: string;
   jehovah_groups: { name: string } | null;
   registration_children: { position: number; full_name: string }[];
-  payment_submissions: { transaction_reference: string; created_at: string }[];
+  payment_submissions: { transaction_reference: string | null; created_at: string }[];
+  tickets:
+    | { ticket_code: string; qr_token: string; issued_at: string }
+    | { ticket_code: string; qr_token: string; issued_at: string }[]
+    | null;
 };
 
 /** Looks up a registration by its private status-page token. */
@@ -52,13 +57,15 @@ export async function getRegistrationByToken(token: string): Promise<PublicRegis
        status, status_note, created_at,
        jehovah_groups ( name ),
        registration_children ( position, full_name ),
-       payment_submissions ( transaction_reference, created_at )`,
+       payment_submissions ( transaction_reference, created_at ),
+       tickets ( ticket_code, qr_token, issued_at )`,
     )
     .eq("status_token", token)
     .maybeSingle<Row>();
   if (error) throw new Error(error.message);
   if (!data) return null;
 
+  const t = Array.isArray(data.tickets) ? data.tickets[0] : data.tickets;
   const subs = [...data.payment_submissions].sort((a, b) => b.created_at.localeCompare(a.created_at));
   return {
     id: data.id,
@@ -79,6 +86,8 @@ export async function getRegistrationByToken(token: string): Promise<PublicRegis
     latestSubmission: subs[0]
       ? { reference: subs[0].transaction_reference, submittedAt: subs[0].created_at }
       : null,
+    ticket:
+      data.status === "confirmed" && t ? { code: t.ticket_code, qrToken: t.qr_token, issuedAt: t.issued_at } : null,
   };
 }
 

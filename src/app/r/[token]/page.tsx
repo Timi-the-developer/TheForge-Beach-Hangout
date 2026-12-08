@@ -9,6 +9,7 @@ import { ProofForm } from "@/components/proof-form";
 import { RememberRegistration } from "@/components/remember-registration";
 import { getRegistrationByToken, type PublicRegistration } from "@/lib/registrations";
 import { EVENT, PAYMENT_ACCOUNT, naira } from "@/lib/event";
+import { ticketQrSvg } from "@/lib/ticket-pdf";
 
 export const metadata: Metadata = {
   title: `Your registration — ${EVENT.name}`,
@@ -69,6 +70,8 @@ async function StatusContent({
       )}
 
       <StatusBanner reg={reg} />
+
+      {reg.ticket && <TicketCard token={token} reg={reg} />}
 
       {canPay && (
         <>
@@ -146,6 +149,53 @@ async function StatusContent({
   );
 }
 
+async function TicketCard({ token, reg }: { token: string; reg: PublicRegistration }) {
+  const t = reg.ticket!;
+  const svg = await ticketQrSvg(t.qrToken);
+  const isVip = reg.category === "vip";
+  return (
+    <section className="mt-5 overflow-hidden rounded-[26px] bg-white shadow-[0_10px_30px_-14px_rgba(11,23,54,0.35)]">
+      <div className="flex items-center justify-between bg-navy-900 px-5 py-3 text-white">
+        <span className="text-xs font-extrabold tracking-[0.14em] text-gold-400">YOUR TICKET</span>
+        <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${isVip ? "border border-gold-400 text-gold-400" : "bg-gold-400 text-navy-900"}`}>
+          {isVip ? "VIP · Senior Men" : "General"}
+        </span>
+      </div>
+      <div className="px-5 pb-5 pt-4 text-center">
+        <p className="text-xl font-black">{reg.fullName}</p>
+        <p className="font-mono text-sm font-bold text-navy-900/70">Ticket ID: {t.code}</p>
+        <div
+          className="mx-auto mt-4 w-56 max-w-full [&>svg]:h-auto [&>svg]:w-full"
+          role="img"
+          aria-label="Ticket QR code"
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+        <p className="mt-2 text-xs text-navy-900/60">Show this code at the entrance</p>
+        <dl className="mx-auto mt-4 grid max-w-xs grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-left text-sm">
+          {isVip ? (
+            <>
+              <dt className="text-navy-900/55">Tables</dt>
+              <dd className="font-bold">{reg.tableCount}</dd>
+            </>
+          ) : (
+            <>
+              <dt className="text-navy-900/55">Group</dt>
+              <dd className="font-bold">{reg.groupName}</dd>
+              <dt className="text-navy-900/55">Children</dt>
+              <dd className="font-bold">{reg.childCount}</dd>
+            </>
+          )}
+          <dt className="text-navy-900/55">When</dt>
+          <dd className="font-bold">Sun 20 Dec, 2:00 PM</dd>
+        </dl>
+        <a href={`/r/${token}/ticket`} className="btn-gold mt-5 w-full">
+          Download ticket (PDF)
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function StatusBanner({ reg }: { reg: PublicRegistration }) {
   switch (reg.status) {
     case "awaiting_payment":
@@ -153,8 +203,8 @@ function StatusBanner({ reg }: { reg: PublicRegistration }) {
     case "pending_verification":
       return (
         <Banner tone="green" title="Screenshot received">
-          We&apos;re checking your payment. Your ticket will be emailed to <b>{reg.email}</b> and will also appear on
-          this page once it&apos;s confirmed.
+          We&apos;re checking your payment. Once it&apos;s confirmed, your ticket will appear on this page. We may
+          also send you the link on WhatsApp.
         </Banner>
       );
     case "rejected":
@@ -175,7 +225,7 @@ function StatusBanner({ reg }: { reg: PublicRegistration }) {
               Your group is <b>{reg.groupName}</b>.
             </>
           ) : null}{" "}
-          Your ticket will be available here shortly and sent to <b>{reg.email}</b>.
+          Your ticket is below. Download it, or screenshot the QR code, and show it at the entrance.
         </Banner>
       );
     case "cancelled":
